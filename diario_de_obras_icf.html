@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diário de Obras — Grupo ICF</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF4F2;--surface:#fff;--surface2:#F0F7F4;--border:#D4E4DF;
+  --text:#0D1F1A;--text2:#3D5A52;--text3:#7FA898;
+  --teal:#0E7B62;--teal-mid:#13A07E;--teal-light:#E0F4EE;--teal-dark:#094F3F;
+  --blue:#1B6FA8;--sidebar-bg:#0A2E24;--sep:rgba(255,255,255,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+
+@keyframes fadeUp  {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fadeIn  {from{opacity:0}to{opacity:1}}
+@keyframes modalIn {from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pulse   {0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes iconBob {0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes iconPop {0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(19,160,126,0)}50%{box-shadow:0 0 0 6px rgba(19,160,126,.18)}}
+@keyframes slideIn {from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes spin    {to{transform:rotate(360deg)}}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  position:fixed;top:0;left:0;width:232px;height:100vh;
+  background:var(--sidebar-bg);display:flex;flex-direction:column;z-index:50;
+  border-right:1px solid rgba(255,255,255,.04);
+}
+.sidebar-logo{padding:22px 18px 18px;border-bottom:1px solid var(--sep);display:flex;align-items:center;gap:12px}
+.logo-box{width:42px;height:42px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-text .logo-top{font-size:13px;font-weight:700;color:#fff}
+.logo-text .logo-sub{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+.sidebar-section{padding:14px 10px 0}
+.section-label{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.22);padding:0 10px;margin-bottom:5px}
+.sidebar-sep{height:1px;margin:10px 16px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent)}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;
+  color:rgba(255,255,255,.45);cursor:pointer;font-size:13px;font-weight:500;
+  transition:all .18s;user-select:none;margin-bottom:2px;position:relative;overflow:hidden;
+}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.82)}
+.nav-item.active{background:rgba(19,160,126,.22);color:#5DFFC8;font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;border-radius:0 3px 3px 0;background:#5DFFC8}
+.nav-icon{width:18px;text-align:center;font-size:15px;flex-shrink:0;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.nav-item:hover .nav-icon{animation:iconBob .5s ease}
+.nav-item.active .nav-icon{animation:iconPop .35s ease}
+.sidebar-bottom{
+  padding:12px 14px;border-top:1px solid var(--sep);margin-top:auto;cursor:pointer;transition:background .18s;position:relative;
+}
+.sidebar-bottom::before{content:'';position:absolute;top:0;left:16px;right:16px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
+.sidebar-bottom:hover{background:rgba(255,255,255,.04)}
+.user-chip{display:flex;align-items:center;gap:10px}
+.sb-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:transform .2s}
+.sidebar-bottom:hover .sb-avatar{transform:scale(1.08)}
+.sb-name{font-size:12px;color:rgba(255,255,255,.82);font-weight:600}
+.sb-role{font-size:10px;color:rgba(255,255,255,.32)}
+.sb-chevron{margin-left:auto;color:rgba(255,255,255,.2);font-size:14px;transition:all .18s}
+.sidebar-bottom:hover .sb-chevron{color:rgba(255,255,255,.55);transform:translateX(2px)}
+
+/* ── MAIN ── */
+.main{margin-left:232px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:40}
+.topbar-left{display:flex;flex-direction:column}
+.page-title{font-size:17px;font-weight:700;color:var(--text)}
+.page-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:9px}
+.search-box{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;transition:all .2s}
+.search-box:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,123,98,.1)}
+.search-box input{border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);outline:none;width:200px}
+.search-box input::placeholder{color:var(--text3)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(14,123,98,.25)}
+.btn-primary:hover{background:var(--teal-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(14,123,98,.35)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:#FCE8E8;color:#D93030;border:1px solid #F0B0B0}
+.btn-danger:hover{background:#F8D0D0}
+.content{padding:24px 28px;flex:1}
+
+/* ── NOTICE ── */
+.notice-banner{background:linear-gradient(135deg,var(--teal),#0D9B79);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:14px;margin-bottom:22px;color:#fff;animation:fadeIn .4s ease}
+.notice-icon{font-size:22px;animation:iconBob 2s ease infinite}
+.notice-text{font-size:13px;line-height:1.5}
+.notice-text strong{font-weight:700}
+.notice-close{margin-left:auto;cursor:pointer;opacity:.6;font-size:18px;transition:opacity .15s}
+.notice-close:hover{opacity:1}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;transition:transform .2s,box-shadow .2s;animation:fadeUp .35s ease both}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(14,123,98,.1)}
+.stat-icon{font-size:20px;margin-bottom:8px;display:inline-block}
+.stat-card:hover .stat-icon{animation:iconPop .35s ease}
+.stat-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.stat-value{font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.stat-card.teal{border-left:3px solid var(--teal-mid)}
+.stat-card.blue{border-left:3px solid var(--blue)}
+.stat-card.green{border-left:3px solid #18A058}
+.stat-card.red{border-left:3px solid #D93030}
+.stat-card.orange{border-left:3px solid #D97F10}
+
+/* ── FILTERS ── */
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-right:2px}
+.phase-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:all .18s;user-select:none}
+.phase-pill:hover{transform:translateY(-1px)}
+.phase-pill.selected{border-color:currentColor;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.phase-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.clear-btn{font-size:11px;color:var(--text3);cursor:pointer;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s}
+.clear-btn:hover{background:var(--surface2);color:var(--text2)}
+
+/* ── TABLE ── */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;animation:fadeUp .3s ease .1s both}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border)}
+.table-header-left{font-size:13px;font-weight:600;color:var(--text)}
+.table-header-right{display:flex;gap:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+thead tr{background:var(--surface2);border-bottom:1px solid var(--border)}
+th{padding:10px 16px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.stripe{background:#FAFCFB}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--teal-light)}
+.td-obra{font-weight:600;font-size:13px}
+.td-servico{color:var(--text2);font-size:13px}
+.td-date{color:var(--text3);font-size:12px;white-space:nowrap}
+.td-resp{font-size:12px;color:var(--text2)}
+.progress-wrap{display:flex;align-items:center;gap:7px;min-width:90px}
+.progress-track{flex:1;height:5px;background:var(--surface2);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.progress-fill{height:100%;border-radius:10px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.pct-label{font-size:11px;color:var(--text3);min-width:28px;font-weight:600}
+.action-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text3);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;margin-right:3px}
+.action-btn:hover{background:var(--teal-light);color:var(--teal);border-color:var(--teal)}
+.action-btn.del:hover{background:#FCE8E8;color:#D93030;border-color:#F0B0B0}
+.empty-row td{text-align:center;padding:48px;color:var(--text3);font-size:14px}
+.alert-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#D93030;margin-right:5px;animation:pulse 1.5s ease-in-out infinite}
+.sla{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.sla-ok{background:#D9F5E7;color:#0A5530}
+.sla-warn{background:#FFF0D9;color:#7A4500}
+.sla-late{background:#FCE8E8;color:#821A1A}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(5,15,12,.55);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:16px;padding:26px 30px;width:min(560px,94vw);max-height:92vh;overflow-y:auto;border:1px solid var(--border);animation:modalIn .22s ease}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-size:17px;font-weight:700;color:var(--text)}
+.modal-close{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all .15s}
+.modal-close:hover{background:var(--border);transform:rotate(90deg)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;padding:9px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;outline:none;transition:all .18s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(14,123,98,.1)}
+.field textarea{min-height:76px;resize:vertical}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phase-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.phase-opt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:9px;border:1.5px solid var(--border);cursor:pointer;font-size:11px;font-weight:600;transition:all .18s;text-align:center}
+.phase-opt:hover{border-color:var(--text3);transform:translateY(-1px)}
+.phase-opt .p-em{font-size:18px;transition:transform .2s}
+.phase-opt:hover .p-em{animation:iconBob .4s ease}
+.phase-opt.sel{border-width:2px;transform:translateY(-1px)}
+.modal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.required-hint{font-size:11px;color:var(--text3)}
+
+/* ── KANBAN ── */
+.kanban-board{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px}
+.kanban-col{flex:0 0 210px}
+.kanban-col-header{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.kanban-col-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.kanban-count{font-size:11px;color:var(--text3);margin-left:auto;font-weight:600}
+.kanban-body{border-radius:10px;padding:8px;min-height:80px;display:flex;flex-direction:column;gap:8px}
+.kanban-card{background:#fff;border-radius:9px;padding:12px;border:1px solid var(--border);cursor:pointer;transition:all .18s;border-left:3px solid transparent}
+.kanban-card:hover{box-shadow:0 4px 16px rgba(14,123,98,.12);transform:translateY(-2px)}
+.k-obra{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px}
+.k-serv{font-size:11px;color:var(--text2);margin-bottom:8px}
+.k-pct{display:flex;align-items:center;gap:6px}
+.k-track{flex:1;height:4px;background:var(--surface2);border-radius:10px;overflow:hidden}
+.k-fill{height:100%;border-radius:10px}
+.kanban-empty{text-align:center;padding:20px 0;color:var(--text3);font-size:12px}
+
+/* ── DASHBOARD ── */
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.dash-card h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);margin-bottom:14px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.bar-label{font-size:12px;color:var(--text2);min-width:90px}
+.bar-track{flex:1;height:8px;background:var(--surface2);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:10px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.bar-count{font-size:12px;color:var(--text3);min-width:20px;text-align:right;font-weight:600}
+.timeline-item{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start;animation:slideIn .3s ease both}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.tl-text{font-size:12px;color:var(--text2);line-height:1.5}
+.tl-time{font-size:11px;color:var(--text3)}
+
+/* ── PROFILE MODAL ── */
+#profileModal{display:none;position:fixed;inset:0;z-index:500;background:rgba(5,15,12,.6);align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+#profileModal.open{display:flex}
+.profile-card{background:var(--surface);border-radius:22px;width:min(540px,95vw);max-height:92vh;overflow-y:auto;border:1px solid var(--border);animation:modalIn .25s ease;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.profile-header{padding:28px 28px 22px;border-radius:22px 22px 0 0;position:relative;overflow:hidden}
+.profile-header::before{content:'';position:absolute;inset:0;opacity:.12;background:radial-gradient(circle at 80% 50%,rgba(255,255,255,.4),transparent 60%)}
+.p-av-wrap{position:relative;display:inline-flex;margin-bottom:14px}
+.p-av-big{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.15);backdrop-filter:blur(4px);transition:transform .2s}
+.p-av-big:hover{transform:scale(1.05)}
+.p-online{position:absolute;bottom:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#18A058;border:2.5px solid white;animation:glowPulse 2s ease infinite}
+.p-name{font-size:22px;font-weight:700;color:#fff;line-height:1.1}
+.p-email{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px}
+.p-role-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.8);font-size:11px;font-weight:600;margin-top:6px}
+.p-edit-fab{position:absolute;top:20px;right:20px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;transition:all .18s}
+.p-edit-fab:hover{background:rgba(255,255,255,.24);transform:rotate(15deg) scale(1.08)}
+.profile-body{padding:22px 28px}
+.p-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.pstat{background:var(--surface2);border-radius:11px;padding:14px;text-align:center;border:1px solid var(--border);transition:transform .18s}
+.pstat:hover{transform:translateY(-2px)}
+.pstat-val{font-size:21px;font-weight:700;color:var(--text)}
+.pstat-label{font-size:10px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.p-section{margin-bottom:20px}
+.p-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.p-section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.info-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-icon{font-size:16px;width:22px;text-align:center;flex-shrink:0;margin-top:1px}
+.info-label{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1px}
+.info-val{font-size:13px;color:var(--text2);line-height:1.4}
+.act-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.act-text{font-size:12px;color:var(--text2);line-height:1.4}
+.act-time{font-size:10px;color:var(--text3);margin-top:1px}
+.pfield{margin-bottom:12px}
+.pfield label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:4px}
+.pfield input,.pfield textarea{width:100%;padding:9px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;outline:none;transition:all .18s}
+.pfield input:focus,.pfield textarea:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(14,123,98,.1)}
+.pfield textarea{min-height:70px;resize:vertical}
+.pfield-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pass-bar{height:3px;border-radius:10px;margin-top:5px;transition:all .3s}
+.pass-hint-txt{font-size:10px;margin-top:3px}
+.profile-footer{padding:16px 28px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--border)}
+
+/* ── AVATAR / COLOR PICKERS ── */
+.avatar-picker{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:5px}
+.av-opt{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.av-opt:hover{transform:scale(1.1)}
+.av-opt.sel{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,123,98,.2);transform:scale(1.08)}
+.color-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.col-opt{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.col-opt:hover{transform:scale(1.1)}
+.col-opt.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.15);transform:scale(1.08)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--teal-dark);color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transform:translateY(10px);transition:all .28s cubic-bezier(.22,1,.36,1);pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:none}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+
+@media(max-width:860px){
+  .sidebar{width:60px}
+  .logo-text,.section-label,.sb-name,.sb-role,.sb-chevron{display:none}
+  .main{margin-left:60px}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .content{padding:16px}
+  .topbar{padding:10px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ SIDEBAR ════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">
+      <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" width="30" height="30">
+        <rect width="80" height="80" rx="10" fill="#0A2E24"/>
+        <rect x="10" y="18" width="10" height="44" rx="2" fill="#18A058"/>
+        <path d="M32 18h20a4 4 0 010 8H36v28h16a4 4 0 010 8H32a4 4 0 01-4-4V22a4 4 0 014-4z" fill="#18A058"/>
+        <rect x="60" y="18" width="10" height="44" rx="2" fill="#18A058"/>
+        <rect x="60" y="18" width="20" height="8" rx="2" fill="#18A058"/>
+        <rect x="60" y="36" width="16" height="7" rx="2" fill="#18A058"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-top">Grupo ICF</div>
+      <div class="logo-sub">CS &amp; CX</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="section-label">Visões</div>
+    <div class="nav-item active" onclick="setView('diario')"><span class="nav-icon">📋</span><span>Diário de Obras</span></div>
+    <div class="nav-item" onclick="setView('kanban')"><span class="nav-icon">🗂️</span><span>Kanban</span></div>
+    <div class="nav-item" onclick="setView('dashboard')"><span class="nav-icon">📊</span><span>Dashboard</span></div>
+  </div>
+
+  <div class="sidebar-sep"></div>
+
+  <div class="sidebar-section">
+    <div class="section-label">Ações</div>
+    <div class="nav-item" onclick="openModal()"><span class="nav-icon">➕</span><span>Nova entrada</span></div>
+    <div class="nav-item" onclick="exportCSV()"><span class="nav-icon">⬇️</span><span>Exportar CSV</span></div>
+    <div class="nav-item" onclick="window.print()"><span class="nav-icon">🖨️</span><span>Imprimir</span></div>
+  </div>
+
+  <div class="sidebar-sep"></div>
+
+  <div class="sidebar-section">
+    <div class="section-label">Conta</div>
+    <div class="nav-item" onclick="openProfile()"><span class="nav-icon">👤</span><span>Meu Perfil</span></div>
+  </div>
+
+  <div class="sidebar-bottom" onclick="openProfile()">
+    <div class="user-chip">
+      <div class="sb-avatar" id="sbAvatar"></div>
+      <div><div class="sb-name" id="sbName">Responsável</div><div class="sb-role" id="sbRole">CS &amp; CX</div></div>
+      <div class="sb-chevron">›</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="page-title" id="pageTitle">Diário de Obras</div>
+      <div class="page-sub">Customer Success &amp; Customer Experience — Grupo ICF</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <svg width="14" height="14" fill="none" stroke="#7FA898" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Buscar obra, aluno, serviço..." oninput="renderView()">
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">+ Nova entrada</button>
+    </div>
+  </header>
+  <div class="content" id="mainContent"></div>
+</div>
+
+<!-- ════ PROFILE MODAL ════ -->
+<div id="profileModal">
+  <div class="profile-card">
+    <div class="profile-header" id="profileHeader">
+      <div class="p-av-wrap"><div class="p-av-big" id="pAvBig"></div><div class="p-online"></div></div>
+      <div class="p-name" id="pName"></div>
+      <div class="p-email" id="pEmailTxt"></div>
+      <div class="p-role-tag" id="pRoleTag"></div>
+      <div class="p-edit-fab" onclick="togglePEdit()" title="Editar perfil">✏️</div>
+    </div>
+    <div class="profile-body">
+
+      <!-- VIEW -->
+      <div id="profileView">
+        <div class="p-stats-grid" id="pStats"></div>
+        <div class="p-section"><div class="p-section-title">Informações</div><div id="pInfo"></div></div>
+        <div class="p-section"><div class="p-section-title">Atividade recente</div><div id="pActivity"></div></div>
+      </div>
+
+      <!-- EDIT -->
+      <div id="profileEdit" style="display:none">
+        <div class="p-section">
+          <div class="p-section-title">Dados pessoais</div>
+          <div class="pfield"><label>Nome completo</label><input type="text" id="peNome" placeholder="Seu nome"></div>
+          <div class="pfield"><label>Cargo / Função</label><input type="text" id="peCargo" placeholder="Ex: Analista CS, Coordenador CX..."></div>
+          <div class="pfield"><label>Telefone</label><input type="tel" id="peTel" placeholder="(11) 99999-9999"></div>
+          <div class="pfield"><label>Bio</label><textarea id="peBio" placeholder="Fale sobre você ou sua função na equipe..."></textarea></div>
+        </div>
+        <div class="p-section">
+          <div class="p-section-title">Personalização visual</div>
+          <div class="pfield"><label>Avatar</label><div class="avatar-picker" id="editAvPicker"></div></div>
+          <div class="pfield"><label>Cor do perfil</label><div class="color-picker" id="editColPicker"></div></div>
+        </div>
+        <div class="p-section">
+          <div class="p-section-title">Segurança</div>
+          <div class="pfield-row">
+            <div class="pfield">
+              <label>Nova senha</label>
+              <input type="password" id="pePass" placeholder="deixe em branco para manter" oninput="calcPassStrength()">
+              <div class="pass-bar" id="passBar"></div>
+              <div class="pass-hint-txt" id="passHint"></div>
+            </div>
+            <div class="pfield"><label>Confirmar senha</label><input type="password" id="pePassC" placeholder="confirmar nova senha"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="profile-footer">
+      <span style="font-size:11px;color:var(--text3)">Dados salvos localmente neste navegador</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="closeProfile()">Fechar</button>
+        <button class="btn btn-primary btn-sm" id="pSaveBtn" style="display:none" onclick="saveProfile()">💾 Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ENTRY MODAL ════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Nova entrada</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Obra / Aluno *</label><input type="text" id="fAluno" placeholder="Nome da obra ou aluno"></div>
+      <div class="field"><label>Responsável</label><input type="text" id="fResp" placeholder="Ex: Cleodomar, Sérgio"></div>
+    </div>
+    <div class="field"><label>Fase da obra *</label><div class="phase-grid" id="phaseGrid"></div></div>
+    <div class="field"><label>Serviço / Etapa</label><input type="text" id="fServico" placeholder="Ex: Instalação Elétrica, Drywall..."></div>
+    <div class="field-row">
+      <div class="field"><label>Data de início</label><input type="date" id="fInicio"></div>
+      <div class="field"><label>Previsão de término</label><input type="date" id="fPrevisao"></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Progresso (%)</label>
+        <input type="range" id="fSlider" min="0" max="100" step="1" value="0" oninput="document.getElementById('fNum').value=this.value" style="width:100%;margin-bottom:6px">
+        <input type="number" id="fNum" min="0" max="100" value="0" oninput="document.getElementById('fSlider').value=this.value" style="width:70px">
+      </div>
+      <div class="field">
+        <label>Nota de CS (1–5)</label>
+        <div id="starRating" style="display:flex;gap:6px;margin-top:6px"></div>
+        <input type="hidden" id="fNota" value="0">
+      </div>
+    </div>
+    <div class="field"><label>Observações</label><textarea id="fObs" placeholder="Materiais, pendências, fornecedores, pagamentos..."></textarea></div>
+    <div class="modal-footer">
+      <span class="required-hint">* campos obrigatórios</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary btn-sm" onclick="saveEntry()">Salvar entrada</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════
+   CONSTANTS
+════════════════════════════════════ */
+const AVATARS = ['😊','👷','👩‍💼','👨‍💼','🧑‍🔧','👩‍🔧','🏗️','📐','🔨','🏠','⭐','🌿','🎯','💼','🔑','📊'];
+const COLORS  = ['#0E7B62','#1B6FA8','#7C4DCC','#D93030','#D97F10','#18A058','#C8437D','#1898CC','#3B6D11','#854F0B','#0A4D6B','#555555'];
+const ROLES   = { admin:{l:'Administrador',e:'🔑'}, cs:{l:'Customer Success',e:'💼'}, cx:{l:'Customer Experience',e:'🎯'}, viewer:{l:'Visualizador',e:'👁️'} };
+
+const PHASES = {
+  planejamento:{ label:'Planejamento', dot:'#1E7FC0', bg:'#DDEEF9', color:'#0D4F80', emoji:'📐' },
+  execucao:    { label:'Execução',     dot:'#D97F10', bg:'#FFF0D9', color:'#7A4500', emoji:'🔨' },
+  concluido:   { label:'Concluído',   dot:'#18A058', bg:'#D9F5E7', color:'#0A5530', emoji:'✅' },
+  pausado:     { label:'Pausado',     dot:'#D93030', bg:'#FCE8E8', color:'#821A1A', emoji:'⏸️' },
+  pendente:    { label:'Pendente',    dot:'#7C4DCC', bg:'#EDE5FA', color:'#4A2080', emoji:'⏳' },
+  inspecao:    { label:'Inspeção',    dot:'#D9A010', bg:'#FFF5D9', color:'#7A5200', emoji:'🔍' },
+  vistoria:    { label:'Vistoria',    dot:'#1898CC', bg:'#E5F4FA', color:'#0A4D6B', emoji:'📸' },
+  entregue:    { label:'Entregue',    dot:'#0E7B62', bg:'#D4F0E8', color:'#094F3F', emoji:'🏠' },
+};
+
+/* ════════════════════════════════════
+   STORAGE (localStorage)
+════════════════════════════════════ */
+const LS = {
+  getEntries : ()  => JSON.parse(localStorage.getItem('icf_entries') || 'null'),
+  saveEntries: (e) => localStorage.setItem('icf_entries', JSON.stringify(e)),
+  getProfile : ()  => JSON.parse(localStorage.getItem('icf_profile') || 'null'),
+  saveProfile: (p) => localStorage.setItem('icf_profile', JSON.stringify(p)),
+};
+
+/* ════════════════════════════════════
+   STATE
+════════════════════════════════════ */
+let entries = [];
+let nextId  = 1;
+let filterFase   = null;
+let currentView  = 'diario';
+let selPhase     = 'execucao';
+let selNota      = 0;
+let editId       = null;
+let profileEditing = false;
+let selEditAv    = AVATARS[0];
+let selEditCol   = COLORS[0];
+
+/* ════════════════════════════════════
+   PROFILE (stored in localStorage)
+════════════════════════════════════ */
+let profile = {
+  name:    'Responsável ICF',
+  role:    'cs',
+  cargo:   'CS & CX — Diário de Obras',
+  tel:     '',
+  bio:     '',
+  avatar:  '🏗️',
+  color:   '#0E7B62',
+  createdAt: new Date().toISOString(),
+  activity: [],
+};
+
+/* ════════════════════════════════════
+   INIT
+════════════════════════════════════ */
+function init() {
+  // Load profile
+  const stored = LS.getProfile();
+  if (stored) profile = { ...profile, ...stored };
+
+  // Load entries
+  let storedE = LS.getEntries();
+  if (!storedE) {
+    storedE = [
+      {id:1,aluno:'Rio Bonito — Turma A',fase:'execucao',servico:'Instalação Elétrica',resp:'Paulo e Jair',inicio:'2026-03-04',previsao:'2026-03-07',progresso:70,nota:4,obs:'Passagem de fiação concluída. Aguardando caixas e iluminários.'},
+      {id:2,aluno:'Rio Bonito — Turma A',fase:'execucao',servico:'Instalação Drywall',resp:'Cleodomar e Sérgio',inicio:'2026-03-06',previsao:'2026-03-12',progresso:45,nota:3,obs:'Paredes em andamento. Recebimento do material confirmado.'},
+      {id:3,aluno:'Projeto Modelo B',fase:'planejamento',servico:'Fundação',resp:'Equipe ICF',inicio:'2026-04-01',previsao:'2026-04-15',progresso:10,nota:0,obs:'Orçamento aprovado, aguardando NF.'},
+      {id:4,aluno:'Projeto Modelo B',fase:'pendente',servico:'Material Elétrico',resp:'Paulo e Jair',inicio:'2026-04-10',previsao:'2026-04-20',progresso:0,nota:0,obs:'Compra pendente — pagamento solicitado ao financeiro.'},
+      {id:5,aluno:'Turma C — Casa Verde',fase:'concluido',servico:'Contrapiso Interno',resp:'Sérgio',inicio:'2026-02-10',previsao:'2026-02-20',progresso:100,nota:5,obs:'Finalizado sem pendências.'},
+      {id:6,aluno:'Turma C — Casa Verde',fase:'vistoria',servico:'Contrapiso Externo',resp:'Equipe ICF',inicio:'2026-02-20',previsao:'2026-03-01',progresso:90,nota:4,obs:'Aguardando vistoria final — frente e fundo.'},
+      {id:7,aluno:'Projeto Modelo C',fase:'pausado',servico:'Revestimento Fachada',resp:'Cleodomar',inicio:'2026-03-15',previsao:'2026-04-01',progresso:30,nota:2,obs:'Pausado por falta de material.'},
+      {id:8,aluno:'Residência Almeida',fase:'entregue',servico:'Obra Completa',resp:'Equipe ICF',inicio:'2026-01-10',previsao:'2026-03-20',progresso:100,nota:5,obs:'Entrega realizada com sucesso.'},
+    ];
+    LS.saveEntries(storedE);
+  }
+  entries = storedE;
+  nextId  = entries.reduce((m, e) => Math.max(m, e.id), 0) + 1;
+
+  updateSidebar();
+  renderView();
+}
+
+/* ════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════ */
+function updateSidebar() {
+  const av = document.getElementById('sbAvatar');
+  av.textContent   = profile.avatar;
+  av.style.background = profile.color;
+  document.getElementById('sbName').textContent = profile.name;
+  document.getElementById('sbRole').textContent = ROLES[profile.role]?.l || profile.role;
+}
+
+/* ════════════════════════════════════
+   PROFILE
+════════════════════════════════════ */
+function openProfile() {
+  profileEditing = false;
+  renderPView();
+  document.getElementById('profileModal').classList.add('open');
+}
+function closeProfile() { document.getElementById('profileModal').classList.remove('open'); }
+
+function togglePEdit() {
+  profileEditing = !profileEditing;
+  document.getElementById('profileView').style.display  = profileEditing ? 'none' : '';
+  document.getElementById('profileEdit').style.display  = profileEditing ? ''     : 'none';
+  document.getElementById('pSaveBtn').style.display     = profileEditing ? ''     : 'none';
+  if (profileEditing) populateEditForm();
+}
+
+function renderPView() {
+  const u = profile;
+  const hdr = document.getElementById('profileHeader');
+  hdr.style.background = `linear-gradient(135deg,${u.color},${u.color}cc)`;
+  document.getElementById('pAvBig').textContent  = u.avatar;
+  document.getElementById('pName').textContent   = u.name;
+  document.getElementById('pEmailTxt').textContent = u.cargo || 'Grupo ICF';
+  const rt = document.getElementById('pRoleTag');
+  rt.textContent = (ROLES[u.role]?.e || '') + ' ' + (ROLES[u.role]?.l || u.role);
+
+  const myE  = entries.length;
+  const concl = entries.filter(e => e.fase === 'concluido' || e.fase === 'entregue').length;
+  document.getElementById('pStats').innerHTML = `
+    <div class="pstat"><div class="pstat-val">${myE}</div><div class="pstat-label">Registros</div></div>
+    <div class="pstat"><div class="pstat-val">${concl}</div><div class="pstat-label">Concluídos</div></div>
+    <div class="pstat"><div class="pstat-val">${new Date(u.createdAt).toLocaleDateString('pt-BR',{month:'short',year:'numeric'})}</div><div class="pstat-label">Criado em</div></div>`;
+
+  document.getElementById('pInfo').innerHTML = `
+    <div class="info-row"><div class="info-icon">💼</div><div><div class="info-label">Cargo</div><div class="info-val">${u.cargo || '—'}</div></div></div>
+    ${u.tel  ? `<div class="info-row"><div class="info-icon">📱</div><div><div class="info-label">Telefone</div><div class="info-val">${u.tel}</div></div></div>` : ''}
+    ${u.bio  ? `<div class="info-row"><div class="info-icon">📝</div><div><div class="info-label">Bio</div><div class="info-val">${u.bio}</div></div></div>` : ''}`;
+
+  const acts = (u.activity || []).slice(-6).reverse();
+  document.getElementById('pActivity').innerHTML = acts.length
+    ? acts.map((a,i) => `<div class="act-item" style="animation-delay:${i*.04}s"><span class="act-dot" style="background:var(--teal-mid)"></span><div><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div></div></div>`).join('')
+    : `<div style="font-size:12px;color:var(--text3);padding:8px 0">Nenhuma atividade ainda.</div>`;
+}
+
+function populateEditForm() {
+  document.getElementById('peNome').value  = profile.name  || '';
+  document.getElementById('peCargo').value = profile.cargo || '';
+  document.getElementById('peTel').value   = profile.tel   || '';
+  document.getElementById('peBio').value   = profile.bio   || '';
+  document.getElementById('pePass').value  = '';
+  document.getElementById('pePassC').value = '';
+  selEditAv  = profile.avatar || AVATARS[0];
+  selEditCol = profile.color  || COLORS[0];
+  buildEditPickers();
+}
+
+function buildEditPickers() {
+  document.getElementById('editAvPicker').innerHTML = AVATARS.map(a =>
+    `<div class="av-opt ${a === selEditAv ? 'sel' : ''}" style="background:${a === selEditAv ? selEditCol + '33' : 'var(--surface2)'}"
+      onclick="selEditAv='${a}';buildEditPickers()">${a}</div>`).join('');
+  document.getElementById('editColPicker').innerHTML = COLORS.map(c =>
+    `<div class="col-opt ${c === selEditCol ? 'sel' : ''}" style="background:${c}"
+      onclick="selEditCol='${c}';buildEditPickers()"></div>`).join('');
+}
+
+function calcPassStrength() {
+  const p    = document.getElementById('pePass').value;
+  const bar  = document.getElementById('passBar');
+  const hint = document.getElementById('passHint');
+  if (!p) { bar.style.cssText = 'width:0;background:transparent'; hint.textContent = ''; return; }
+  let s = 0;
+  if (p.length >= 6) s++; if (p.length >= 10) s++;
+  if (/[A-Z]/.test(p)) s++; if (/[0-9]/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++;
+  const lvl = [
+    {w:'20%',c:'#D93030',t:'Muito fraca'},{w:'40%',c:'#D97F10',t:'Fraca'},
+    {w:'60%',c:'#D9A010',t:'Média'},{w:'80%',c:'#18A058',t:'Forte'},{w:'100%',c:'#0E7B62',t:'Muito forte'}
+  ];
+  const l = lvl[Math.min(s - 1, 4)] || lvl[0];
+  bar.style.cssText = `width:${l.w};background:${l.c};height:3px;border-radius:10px;margin-top:5px;transition:all .3s`;
+  hint.textContent  = l.t;
+  hint.style.color  = l.c;
+}
+
+function saveProfile() {
+  const nome  = document.getElementById('peNome').value.trim();
+  const pass  = document.getElementById('pePass').value;
+  const passC = document.getElementById('pePassC').value;
+  if (!nome) { toast('⚠️ Nome é obrigatório'); return; }
+  if (pass && pass !== passC) { toast('⚠️ As senhas não conferem'); return; }
+  if (pass && pass.length < 6) { toast('⚠️ Senha: mínimo 6 caracteres'); return; }
+
+  const activity = [...(profile.activity || []), { text: 'Perfil atualizado', time: new Date().toLocaleString('pt-BR') }];
+  profile = {
+    ...profile,
+    name:    nome,
+    cargo:   document.getElementById('peCargo').value.trim(),
+    tel:     document.getElementById('peTel').value.trim(),
+    bio:     document.getElementById('peBio').value.trim(),
+    avatar:  selEditAv,
+    color:   selEditCol,
+    activity,
+  };
+  LS.saveProfile(profile);
+  updateSidebar();
+  togglePEdit();
+  renderPView();
+  toast('✅ Perfil salvo!');
+}
+
+/* ════════════════════════════════════
+   VIEWS
+════════════════════════════════════ */
+function setView(v) {
+  currentView = v;
+  const titles = { diario:'Diário de Obras', kanban:'Kanban de Fases', dashboard:'Dashboard' };
+  document.getElementById('pageTitle').textContent = titles[v];
+  document.querySelectorAll('.nav-item').forEach((el, i) =>
+    el.classList.toggle('active', [0,1,2][i] === ['diario','kanban','dashboard'].indexOf(v)));
+  renderView();
+}
+function renderView() {
+  if (currentView === 'diario')    renderDiario();
+  else if (currentView === 'kanban') renderKanban();
+  else                               renderDashboard();
+}
+
+/* ── DIÁRIO ── */
+function renderDiario() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const data = entries.filter(e =>
+    (!q || (e.aluno + e.servico + (e.resp||'') + (e.obs||'')).toLowerCase().includes(q)) &&
+    (!filterFase || e.fase === filterFase));
+
+  const counts = {}; Object.keys(PHASES).forEach(k => counts[k] = 0);
+  entries.forEach(e => counts[e.fase] = (counts[e.fase] || 0) + 1);
+  const total = entries.length;
+  const concl = (counts.concluido||0) + (counts.entregue||0);
+  const exec  = counts.execucao || 0;
+  const atenc = (counts.pendente||0) + (counts.pausado||0);
+  const avg   = total ? Math.round(entries.reduce((a,e) => a + (e.nota||0), 0) / total * 10) / 10 : 0;
+
+  const pills = Object.entries(PHASES).map(([k,v]) =>
+    `<span class="phase-pill ${filterFase===k?'selected':''}" style="background:${v.bg};color:${v.color}" onclick="toggleFilter('${k}')">
+      <span class="phase-dot" style="background:${v.dot}"></span>${v.label} (${counts[k]||0})
+    </span>`).join('');
+
+  const rows = data.length === 0
+    ? `<tr class="empty-row"><td colspan="10">Nenhum registro encontrado.</td></tr>`
+    : data.map((e, i) => {
+        const ph  = PHASES[e.fase];
+        const pct = Math.min(100, Math.max(0, parseInt(e.progresso) || 0));
+        const bc  = pct===100 ? '#18A058' : pct>60 ? '#1E7FC0' : pct>30 ? '#D97F10' : '#D93030';
+        const sla = getSLA(e);
+        const stars = e.nota ? '⭐'.repeat(e.nota) : '—';
+        return `<tr class="${i%2===1?'stripe':''}">
+          <td class="td-obra">${(e.fase==='pendente'||e.fase==='pausado')?'<span class="alert-dot"></span>':''}${e.aluno}</td>
+          <td><span style="display:inline-flex;align-items:center;gap:5px;background:${ph.bg};color:${ph.color};padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap">
+            <span style="width:7px;height:7px;border-radius:50%;background:${ph.dot};display:inline-block"></span>${ph.label}
+          </span></td>
+          <td class="td-servico">${e.servico||'—'}</td>
+          <td class="td-resp">${e.resp||'—'}</td>
+          <td class="td-date">${fmtDate(e.inicio)}</td>
+          <td class="td-date">${fmtDate(e.previsao)}</td>
+          <td><span class="sla ${sla.cls}">${sla.label}</span></td>
+          <td><div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${bc}"></div></div>
+            <span class="pct-label">${pct}%</span>
+          </div></td>
+          <td style="font-size:12px">${stars}</td>
+          <td style="white-space:nowrap">
+            <button class="action-btn" onclick="openModal(${e.id})">Editar</button>
+            <button class="action-btn del" onclick="deleteEntry(${e.id})">✕</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="notice-banner" id="nb">
+      <div class="notice-icon">💡</div>
+      <div class="notice-text"><strong>Dica CS&CX:</strong> Use as estrelas para registrar satisfação do aluno em cada etapa. Acompanhe o SLA para evitar atrasos.</div>
+      <span class="notice-close" onclick="document.getElementById('nb').remove()">✕</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card teal"><div class="stat-icon">📁</div><div class="stat-label">Total</div><div class="stat-value">${total}</div><div class="stat-sub">registros</div></div>
+      <div class="stat-card blue"><div class="stat-icon">🔨</div><div class="stat-label">Execução</div><div class="stat-value">${exec}</div><div class="stat-sub">obras ativas</div></div>
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-label">Concluídos</div><div class="stat-value">${concl}</div><div class="stat-sub">${total?Math.round(concl/total*100):0}% do total</div></div>
+      <div class="stat-card red"><div class="stat-icon">⚠️</div><div class="stat-label">Atenção</div><div class="stat-value">${atenc}</div><div class="stat-sub">pausados+pendentes</div></div>
+      <div class="stat-card orange"><div class="stat-icon">⭐</div><div class="stat-label">Nota CS</div><div class="stat-value">${avg||'—'}</div><div class="stat-sub">média satisfação</div></div>
+    </div>
+    <div class="filter-row"><span class="filter-label">Fase:</span>${pills}<button class="clear-btn" onclick="clearFilter()">Limpar</button></div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-left">Registros (${data.length})</div>
+        <div class="table-header-right">
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇️ CSV</button>
+          <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>Obra / Aluno</th><th>Fase</th><th>Serviço</th><th>Responsável</th>
+          <th>Início</th><th>Previsão</th><th>SLA</th><th>Progresso</th><th>Nota</th><th></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+}
+
+/* ── KANBAN ── */
+function renderKanban() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const cols = Object.entries(PHASES).map(([k,v]) => {
+    const cards = entries.filter(e => e.fase === k && (!q || (e.aluno+e.servico).toLowerCase().includes(q)));
+    const html  = cards.map(e => {
+      const pct = Math.min(100, Math.max(0, parseInt(e.progresso)||0));
+      return `<div class="kanban-card" style="border-left-color:${v.dot}" onclick="openModal(${e.id})">
+        <div class="k-obra">${e.aluno}</div>
+        <div class="k-serv">${e.servico||'—'}</div>
+        <div class="k-pct">
+          <div class="k-track"><div class="k-fill" style="width:${pct}%;background:${v.dot}"></div></div>
+          <span style="font-size:10px;color:var(--text3);font-weight:600">${pct}%</span>
+        </div>
+        ${e.resp ? `<div style="font-size:10px;color:var(--text3);margin-top:5px">👤 ${e.resp}</div>` : ''}
+      </div>`;
+    }).join('') || '<div class="kanban-empty">Nenhuma obra</div>';
+    return `<div class="kanban-col">
+      <div class="kanban-col-header">
+        <span style="width:9px;height:9px;border-radius:50%;background:${v.dot};display:inline-block"></span>
+        <span class="kanban-col-title" style="color:${v.color}">${v.label}</span>
+        <span class="kanban-count">${cards.length}</span>
+      </div>
+      <div class="kanban-body" style="background:${v.bg}40">${html}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('mainContent').innerHTML = `<div class="kanban-board">${cols}</div>`;
+}
+
+/* ── DASHBOARD ── */
+function renderDashboard() {
+  const counts = {}; Object.keys(PHASES).forEach(k => counts[k] = 0);
+  entries.forEach(e => counts[e.fase] = (counts[e.fase]||0)+1);
+  const total = entries.length;
+  const bars  = Object.entries(PHASES).map(([k,v]) => {
+    const n = counts[k]||0, w = total ? Math.round(n/total*100) : 0;
+    return `<div class="bar-row">
+      <span class="bar-label">${v.emoji} ${v.label}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${v.dot}"></div></div>
+      <span class="bar-count">${n}</span>
+    </div>`;
+  }).join('');
+  const recent = [...entries].slice(-5).reverse();
+  const tl = recent.map((e,i) => {
+    const ph = PHASES[e.fase];
+    return `<div class="timeline-item" style="animation-delay:${i*.05}s">
+      <span class="tl-dot" style="background:${ph.dot}"></span>
+      <div><div class="tl-text"><strong>${e.aluno}</strong> — ${e.servico||'sem etapa'}</div>
+      <div class="tl-time">${ph.label} · ${fmtDate(e.inicio)}</div></div>
+    </div>`;
+  }).join('');
+  const avg   = total ? Math.round(entries.reduce((a,e) => a+(e.nota||0), 0)/total*10)/10 : 0;
+  const concl = entries.filter(e => e.fase==='concluido'||e.fase==='entregue').length;
+  const csat  = total ? Math.round(concl/total*100) : 0;
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+      <div class="stat-card teal"><div class="stat-icon">📁</div><div class="stat-label">Total</div><div class="stat-value">${total}</div></div>
+      <div class="stat-card green"><div class="stat-icon">⭐</div><div class="stat-label">Nota média</div><div class="stat-value">${avg||'—'}</div><div class="stat-sub">satisfação CS</div></div>
+      <div class="stat-card blue"><div class="stat-icon">🎯</div><div class="stat-label">Conclusão</div><div class="stat-value">${csat}%</div><div class="stat-sub">concluídos/total</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <div class="dash-card" style="display:flex;flex-direction:column">
+        <h3>Distribuição por fase</h3>
+        <div style="display:flex;align-items:center;gap:24px;flex:1;flex-wrap:wrap">
+          <div style="position:relative;flex-shrink:0">
+            <canvas id="pieCanvas" width="200" height="200" style="cursor:pointer"></canvas>
+            <div id="pieCenter" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none">
+              <div style="font-size:22px;font-weight:700;color:#0D1F1A" id="pieCenterVal">${total}</div>
+              <div style="font-size:10px;color:#7FA898;font-weight:600;text-transform:uppercase;letter-spacing:.06em" id="pieCenterLbl">total</div>
+            </div>
+          </div>
+          <div id="pieLegend" style="flex:1;min-width:130px;display:flex;flex-direction:column;gap:7px"></div>
+        </div>
+      </div>
+      <div class="dash-card"><h3>Últimas atividades</h3>${tl||'<div style="font-size:12px;color:var(--text3)">Sem atividades ainda.</div>'}</div>
+    </div>
+    <div class="dash-card"><h3>Barras por fase</h3>${bars}</div>`;
+  requestAnimationFrame(() => buildPieChart(counts, total));
+}
+
+function buildPieChart(counts, total) {
+  const canvas = document.getElementById('pieCanvas'); if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx=100, cy=100, OR=88, IR=52;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width  = 200*dpr; canvas.height = 200*dpr;
+  canvas.style.width='200px'; canvas.style.height='200px';
+  ctx.scale(dpr, dpr);
+
+  const slices = Object.entries(PHASES)
+    .map(([k,v]) => ({ key:k, label:v.label, color:v.dot, bg:v.bg, txtColor:v.color, count:counts[k]||0 }))
+    .filter(s => s.count > 0);
+  let sa = -Math.PI/2;
+  slices.forEach(s => { s.sa=sa; s.sw=total?(s.count/total)*Math.PI*2:0; s.ea=sa+s.sw; sa=s.ea; });
+
+  let hov = null;
+  function draw(h) {
+    ctx.clearRect(0,0,200,200);
+    slices.forEach((s,i) => {
+      const ex=i===h?6:0, ma=s.sa+s.sw/2, ox=Math.cos(ma)*ex, oy=Math.sin(ma)*ex;
+      if (i===h) { ctx.save(); ctx.shadowColor='rgba(0,0,0,.2)'; ctx.shadowBlur=14; }
+      ctx.beginPath(); ctx.moveTo(cx+ox,cy+oy); ctx.arc(cx+ox,cy+oy,OR,s.sa,s.ea); ctx.lineTo(cx+ox,cy+oy); ctx.closePath(); ctx.fillStyle=s.color; ctx.fill();
+      if (i===h) ctx.restore();
+      ctx.beginPath(); ctx.moveTo(cx+ox,cy+oy); ctx.arc(cx+ox,cy+oy,OR,s.sa,s.ea); ctx.lineTo(cx+ox,cy+oy); ctx.closePath(); ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(cx,cy,IR,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+    const cv=document.getElementById('pieCenterVal'), cl=document.getElementById('pieCenterLbl');
+    if (!cv) return;
+    if (h!==null && slices[h]) { cv.textContent=`${total?Math.round(slices[h].count/total*100):0}%`; cl.textContent=slices[h].label; }
+    else { cv.textContent=total; cl.textContent='total'; }
+  }
+  function hit(mx,my) {
+    const dx=mx-cx, dy=my-cy, d=Math.sqrt(dx*dx+dy*dy);
+    if (d<IR||d>OR+10) return null;
+    let a=Math.atan2(dy,dx); if(a<-Math.PI/2) a+=Math.PI*2;
+    for (let i=0;i<slices.length;i++) if(a>=slices[i].sa&&a<=slices[i].ea) return i;
+    return null;
+  }
+  canvas.addEventListener('mousemove', e => { const r=canvas.getBoundingClientRect(), idx=hit(e.clientX-r.left,e.clientY-r.top); if(idx!==hov){hov=idx;draw(hov);leg(hov);} });
+  canvas.addEventListener('mouseleave', () => { hov=null;draw(null);leg(null); });
+  canvas.addEventListener('click', e => { const r=canvas.getBoundingClientRect(), idx=hit(e.clientX-r.left,e.clientY-r.top); if(idx!==null){filterFase=slices[idx].key;setView('diario');} });
+
+  function leg(h) {
+    const el=document.getElementById('pieLegend'); if(!el) return;
+    el.innerHTML=slices.map((s,i)=>`
+      <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;background:${i===h?s.bg:'transparent'};cursor:pointer;transition:background .15s" onclick="filterFase='${s.key}';setView('diario')">
+        <span style="width:11px;height:11px;border-radius:50%;background:${s.color};flex-shrink:0;display:inline-block"></span>
+        <span style="font-size:12px;font-weight:${i===h?700:500};color:${i===h?s.txtColor:'#3D5A52'};flex:1">${s.label}</span>
+        <span style="font-size:11px;font-weight:700;color:${i===h?s.txtColor:'#7FA898'}">${s.count}</span>
+      </div>`).join('');
+  }
+  draw(null); leg(null);
+}
+
+/* ════════════════════════════════════
+   ENTRY MODAL
+════════════════════════════════════ */
+function buildPhaseGrid(sel) {
+  document.getElementById('phaseGrid').innerHTML = Object.entries(PHASES).map(([k,v]) =>
+    `<div class="phase-opt ${sel===k?'sel':''}" style="${sel===k?`background:${v.bg};color:${v.color};border-color:${v.dot}`:''}" onclick="selPhase='${k}';buildPhaseGrid('${k}')">
+      <span class="p-em">${v.emoji}</span><span>${v.label}</span>
+    </div>`).join('');
+}
+
+function buildStars(val) {
+  document.getElementById('starRating').innerHTML = [1,2,3,4,5].map(n =>
+    `<span style="font-size:22px;cursor:pointer;opacity:${n<=val?1:.3};transition:opacity .15s"
+      onclick="selNota=${n};buildStars(${n})"
+      onmouseover="buildStars(${n})" onmouseleave="buildStars(selNota)">⭐</span>`).join('');
+  document.getElementById('fNota').value = val;
+}
+
+function openModal(id) {
+  editId = id || null;
+  document.getElementById('modalTitle').textContent = id ? 'Editar entrada' : 'Nova entrada';
+  if (id) {
+    const e = entries.find(x => x.id === id);
+    if (!e) return;
+    document.getElementById('fAluno').value    = e.aluno;
+    document.getElementById('fResp').value     = e.resp || '';
+    document.getElementById('fServico').value  = e.servico;
+    document.getElementById('fInicio').value   = e.inicio;
+    document.getElementById('fPrevisao').value = e.previsao;
+    document.getElementById('fSlider').value   = e.progresso;
+    document.getElementById('fNum').value      = e.progresso;
+    document.getElementById('fObs').value      = e.obs || '';
+    selPhase = e.fase; selNota = e.nota || 0;
+  } else {
+    ['fAluno','fResp','fServico','fObs'].forEach(x => document.getElementById(x).value = '');
+    document.getElementById('fInicio').value   = '';
+    document.getElementById('fPrevisao').value = '';
+    document.getElementById('fSlider').value   = 0;
+    document.getElementById('fNum').value      = 0;
+    selPhase = 'execucao'; selNota = 0;
+  }
+  buildPhaseGrid(selPhase);
+  buildStars(selNota);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function saveEntry() {
+  const aluno = document.getElementById('fAluno').value.trim();
+  if (!aluno) { toast('⚠️ Informe o nome da obra / aluno'); return; }
+  const obj = {
+    aluno,
+    fase:      selPhase,
+    servico:   document.getElementById('fServico').value.trim(),
+    resp:      document.getElementById('fResp').value.trim(),
+    inicio:    document.getElementById('fInicio').value,
+    previsao:  document.getElementById('fPrevisao').value,
+    progresso: parseInt(document.getElementById('fNum').value) || 0,
+    nota:      parseInt(document.getElementById('fNota').value) || 0,
+    obs:       document.getElementById('fObs').value.trim(),
+  };
+  if (editId) {
+    const idx = entries.findIndex(e => e.id === editId);
+    entries[idx] = { ...entries[idx], ...obj };
+    logActivity(`Editou: ${obj.aluno}`);
+    toast('✅ Entrada atualizada!');
+  } else {
+    entries.push({ id: nextId++, ...obj });
+    logActivity(`Criou: ${obj.aluno}`);
+    toast('✅ Entrada adicionada!');
+  }
+  LS.saveEntries(entries);
+  closeModal();
+  renderView();
+}
+
+function deleteEntry(id) {
+  if (!confirm('Remover esta entrada?')) return;
+  const e = entries.find(x => x.id === id);
+  entries = entries.filter(x => x.id !== id);
+  logActivity(`Removeu: ${e?.aluno || id}`);
+  LS.saveEntries(entries);
+  renderView();
+  toast('🗑️ Entrada removida.');
+}
+
+function logActivity(text) {
+  profile.activity = [...(profile.activity || []), { text, time: new Date().toLocaleString('pt-BR') }];
+  LS.saveProfile(profile);
+}
+
+/* ════════════════════════════════════
+   HELPERS
+════════════════════════════════════ */
+function getSLA(e) {
+  if (!e.previsao) return { label:'Sem data', cls:'sla-ok' };
+  const today = new Date(); today.setHours(0,0,0,0);
+  const prev  = new Date(e.previsao + 'T00:00:00');
+  const diff  = Math.round((prev - today) / (1000*60*60*24));
+  if (e.fase === 'concluido' || e.fase === 'entregue') return { label:'Concluído', cls:'sla-ok' };
+  if (diff < 0)  return { label:`${Math.abs(diff)}d atrasado`, cls:'sla-late' };
+  if (diff <= 3) return { label:`${diff}d restantes`,          cls:'sla-warn' };
+  return { label:`${diff}d restantes`, cls:'sla-ok' };
+}
+
+function toggleFilter(f) { filterFase = filterFase === f ? null : f; renderView(); }
+function clearFilter()   { filterFase = null; renderView(); }
+function fmtDate(d)      { if (!d) return '—'; const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function exportCSV() {
+  const h = ['Obra/Aluno','Fase','Serviço','Responsável','Início','Previsão','Progresso%','Nota CS','Observações'];
+  const rows = entries.map(e => [
+    `"${e.aluno}"`, PHASES[e.fase]?.label||e.fase, `"${e.servico||''}"`,
+    `"${e.resp||''}"`, fmtDate(e.inicio), fmtDate(e.previsao),
+    e.progresso, e.nota||0, `"${(e.obs||'').replace(/"/g,"'")}"`
+  ].join(';'));
+  const csv = [h.join(';'), ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href     = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+  a.download = 'diario_obras_icf.csv';
+  a.click();
+  toast('⬇️ CSV exportado!');
+}
+
+/* event listeners */
+document.getElementById('modalOverlay').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+document.getElementById('profileModal').addEventListener('click', function(e) { if (e.target === this) closeProfile(); });
+
+/* BOOT */
+init();
+</script>
+</body>
+</html>

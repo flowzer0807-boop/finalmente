@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo ICF — Diário de Obras</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --forest:  #071A13;
+  --deep:    #0A2E24;
+  --teal:    #0E7B62;
+  --teal2:   #13A07E;
+  --mint:    #5DFFC8;
+  --stone:   #E8EDE9;
+  --cream:   #F5F2EC;
+  --gold:    #C9A84C;
+  --text:    #0D1F1A;
+  --muted:   rgba(255,255,255,0.45);
+  --border:  rgba(255,255,255,0.08);
+}
+
+html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--forest);
+  color: #fff;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+#cursor {
+  width: 12px; height: 12px;
+  background: var(--mint);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+  mix-blend-mode: difference;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(93,255,200,0.4);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transition: all 0.18s ease;
+}
+body:hover #cursor { opacity: 1; }
+
+/* ─── NOISE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ─── SECTIONS (scroll snap) ─── */
+section {
+  min-height: 100vh;
+  scroll-snap-align: start;
+  position: relative;
+  z-index: 2;
+}
+
+/* ─── HERO ─── */
+#hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 8vw;
+  overflow: hidden;
+}
+
+/* Geometric background */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.hero-circle {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: breathe 8s ease-in-out infinite;
+}
+.hc1 { width: 700px; height: 700px; background: radial-gradient(circle, rgba(14,123,98,0.35), transparent 70%); top: -200px; right: -200px; animation-delay: 0s; }
+.hc2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(19,160,126,0.2), transparent 70%); bottom: -100px; left: -100px; animation-delay: 3s; }
+.hc3 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(93,255,200,0.1), transparent 70%); top: 40%; right: 20%; animation-delay: 5s; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50%       { transform: scale(1.1); opacity: 1; }
+}
+
+/* Floating grid lines */
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(93,255,200,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(93,255,200,0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+}
+
+.hero-content { position: relative; z-index: 2; max-width: 780px; }
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(93,255,200,0.08);
+  border: 1px solid rgba(93,255,200,0.2);
+  border-radius: 30px;
+  padding: 6px 16px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mint);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  animation: fadeUp 0.8s ease both;
+}
+.eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); animation: pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(0.8)} }
+
+.hero-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(52px, 8vw, 110px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 28px;
+  animation: fadeUp 0.8s 0.1s ease both;
+}
+.hero-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--mint);
+}
+.hero-title .line2 {
+  display: block;
+  color: rgba(255,255,255,0.25);
+  font-weight: 300;
+  font-style: italic;
+}
+
+.hero-sub {
+  font-size: clamp(15px, 1.8vw, 18px);
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 480px;
+  margin-bottom: 44px;
+  animation: fadeUp 0.8s 0.2s ease both;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  animation: fadeUp 0.8s 0.3s ease both;
+}
+
+.btn-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--mint);
+  color: var(--forest);
+  padding: 16px 32px;
+  border-radius: 50px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+}
+.btn-enter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.2);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+.btn-enter:hover::before { transform: translateX(0); }
+.btn-enter:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 40px rgba(93,255,200,0.3); }
+.btn-enter .arrow { transition: transform 0.25s ease; font-size: 18px; }
+.btn-enter:hover .arrow { transform: translateX(4px); }
+
+.btn-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.2s;
+  cursor: none;
+}
+.btn-scroll:hover { color: rgba(255,255,255,0.75); }
+
+/* Floating badge stats */
+.hero-stats {
+  position: absolute;
+  right: 8vw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 2;
+  animation: fadeUp 0.8s 0.5s ease both;
+}
+.stat-pill {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  backdrop-filter: blur(12px);
+  min-width: 160px;
+  transition: all 0.25s ease;
+  cursor: none;
+}
+.stat-pill:hover {
+  background: rgba(93,255,200,0.06);
+  border-color: rgba(93,255,200,0.2);
+  transform: translateX(-6px);
+}
+.stat-pill .sp-val {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+}
+.stat-pill .sp-val span { color: var(--mint); }
+.stat-pill .sp-label { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 2;
+  animation: fadeIn 1s 1s ease both;
+}
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--mint), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+  50%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  51%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ─── FEATURES SECTION ─── */
+#features {
+  background: var(--cream);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 100px 8vw;
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 60px;
+  max-width: 600px;
+}
+.section-title em { font-style: italic; color: var(--teal); }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.feat-card {
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: 20px;
+  padding: 32px;
+  transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+}
+.feat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--teal), var(--teal2));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: 20px;
+}
+.feat-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 60px rgba(14,123,98,0.15);
+}
+.feat-card:hover::before { opacity: 1; }
+.feat-card:hover .feat-icon,
+.feat-card:hover .feat-title,
+.feat-card:hover .feat-desc { color: #fff; }
+.feat-card:hover .feat-icon-wrap { background: rgba(255,255,255,0.2); }
+
+.feat-icon-wrap {
+  width: 52px; height: 52px;
+  background: var(--cream);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  transition: background 0.3s;
+  position: relative; z-index: 1;
+}
+.feat-icon { font-size: 24px; transition: all 0.25s ease; position: relative; z-index: 1; }
+.feat-card:hover .feat-icon { animation: iconBounce 0.5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes iconBounce { 0%{transform:scale(1)} 40%{transform:scale(1.3) rotate(-10deg)} 100%{transform:scale(1) rotate(0)} }
+
+.feat-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 10px; transition: color 0.3s; position: relative; z-index: 1; }
+.feat-desc { font-size: 13px; color: #666; line-height: 1.7; transition: color 0.3s; position: relative; z-index: 1; }
+
+/* ─── PHASES SECTION ─── */
+#phases {
+  background: var(--deep);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 100px 8vw;
+  overflow: hidden;
+}
+#phases .section-label { color: var(--mint); }
+#phases .section-title { color: #fff; }
+#phases .section-title em { color: var(--mint); }
+
+.phases-track {
+  display: flex;
+  gap: 16px;
+  overflow: visible;
+  position: relative;
+}
+.phases-track::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  z-index: 0;
+}
+
+.phase-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  cursor: none;
+}
+.phase-chip-dot {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  border: 2px solid transparent;
+  transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+  background: rgba(255,255,255,0.04);
+}
+.phase-chip:hover .phase-chip-dot {
+  transform: scale(1.2) translateY(-4px);
+  border-color: currentColor;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.phase-chip-label { font-size: 11px; color: var(--muted); text-align: center; font-weight: 500; letter-spacing: 0.06em; transition: color 0.3s; }
+.phase-chip:hover .phase-chip-label { color: #fff; }
+
+/* ─── WORKFLOW SECTION ─── */
+#workflow {
+  background: var(--forest);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 100px 8vw;
+}
+#workflow .section-label { color: var(--mint); }
+#workflow .section-title { color: #fff; }
+#workflow .section-title em { color: var(--mint); }
+
+.workflow-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  position: relative;
+}
+
+.wf-step {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  padding: 32px 24px;
+  position: relative;
+  cursor: none;
+  transition: all 0.25s ease;
+  overflow: hidden;
+}
+.wf-step:first-child { border-radius: 20px 0 0 20px; }
+.wf-step:last-child  { border-radius: 0 20px 20px 0; }
+.wf-step::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--teal), var(--mint));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.wf-step:hover { background: rgba(93,255,200,0.04); }
+.wf-step:hover::before { transform: scaleX(1); }
+
+.wf-num {
+  font-family: 'Fraunces', serif;
+  font-size: 52px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.06);
+  line-height: 1;
+  margin-bottom: 16px;
+  transition: color 0.3s;
+}
+.wf-step:hover .wf-num { color: rgba(93,255,200,0.15); }
+.wf-icon { font-size: 28px; margin-bottom: 14px; display: block; transition: transform 0.3s cubic-bezier(.34,1.56,.64,1); }
+.wf-step:hover .wf-icon { transform: scale(1.15) rotate(-5deg); }
+.wf-title { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.wf-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* ─── CTA SECTION ─── */
+#cta {
+  background: linear-gradient(135deg, var(--deep) 0%, #0D3B2F 50%, var(--deep) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 100px 8vw;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-bg-circle {
+  position: absolute;
+  width: 800px; height: 800px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(93,255,200,0.08), transparent 60%);
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+
+.cta-label { font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mint); margin-bottom: 20px; }
+.cta-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(42px, 6vw, 80px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin-bottom: 20px;
+  position: relative; z-index: 1;
+}
+.cta-title em { font-style: italic; color: var(--mint); font-weight: 300; }
+.cta-sub { font-size: 16px; color: var(--muted); margin-bottom: 48px; max-width: 480px; line-height: 1.7; position: relative; z-index: 1; }
+
+.btn-cta-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--mint);
+  color: var(--forest);
+  padding: 20px 48px;
+  border-radius: 60px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+  position: relative; z-index: 1;
+  cursor: none;
+  box-shadow: 0 0 0 0 rgba(93,255,200,0.4);
+}
+.btn-cta-big:hover {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 16px 50px rgba(93,255,200,0.35), 0 0 0 8px rgba(93,255,200,0.08);
+}
+.btn-cta-big .cta-arrow { font-size: 20px; transition: transform 0.25s cubic-bezier(.34,1.56,.64,1); }
+.btn-cta-big:hover .cta-arrow { transform: translate(4px,-4px) scale(1.2); }
+
+/* Footer strip */
+.footer-strip {
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+  padding: 20px 8vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  position: relative; z-index: 1;
+}
+.footer-logo { display: flex; align-items: center; gap: 10px; }
+.footer-logo-text { font-family: 'Fraunces', serif; font-size: 15px; font-weight: 700; color: #fff; }
+.footer-logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.footer-copy { font-size: 11px; color: var(--muted); }
+
+/* ─── FLOATING PARTICLES ─── */
+.particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+  background: rgba(93,255,200,0.15);
+  animation: float linear infinite;
+}
+@keyframes float {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+  100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.22,1,.36,1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 8vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+}
+nav.scrolled {
+  background: rgba(7,26,19,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 8vw;
+}
+.nav-logo { display: flex; align-items: center; gap: 12px; cursor: none; }
+.nav-logo-box {
+  width: 38px; height: 38px;
+  background: #fff;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+}
+.nav-logo:hover .nav-logo-box { transform: rotate(-8deg) scale(1.08); }
+.nav-logo-text { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 700; color: #fff; }
+.nav-logo-sub { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+.nav-links { display: flex; align-items: center; gap: 8px; }
+.nav-link {
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  transition: all 0.2s;
+  cursor: none;
+}
+.nav-link:hover { color: #fff; background: rgba(255,255,255,0.07); }
+.nav-cta {
+  background: var(--mint);
+  color: var(--forest);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 20px;
+  border-radius: 20px;
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+  cursor: none;
+  margin-left: 6px;
+}
+.nav-cta:hover { transform: scale(1.06); box-shadow: 0 4px 20px rgba(93,255,200,0.3); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .hero-stats { display: none; }
+  .features-grid { grid-template-columns: 1fr; }
+  .workflow-steps { grid-template-columns: 1fr 1fr; }
+  .wf-step:nth-child(2) { border-radius: 0 20px 0 0; }
+  .wf-step:nth-child(3) { border-radius: 0 0 0 20px; }
+  #cursor, #cursor-ring { display: none; }
+  body { cursor: auto; }
+  a, button { cursor: pointer; }
+}
+@media (max-width: 600px) {
+  .workflow-steps { grid-template-columns: 1fr; }
+  .wf-step { border-radius: 12px !important; }
+  .phases-track { flex-wrap: wrap; }
+  .phase-chip { flex: 0 0 calc(25% - 12px); }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-box">
+      <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" width="26" height="26">
+        <rect width="80" height="80" rx="10" fill="#0A2E24"/>
+        <rect x="10" y="18" width="10" height="44" rx="2" fill="#18A058"/>
+        <path d="M32 18h20a4 4 0 010 8H36v28h16a4 4 0 010 8H32a4 4 0 01-4-4V22a4 4 0 014-4z" fill="#18A058"/>
+        <rect x="60" y="18" width="10" height="44" rx="2" fill="#18A058"/>
+        <rect x="60" y="18" width="20" height="8" rx="2" fill="#18A058"/>
+        <rect x="60" y="36" width="16" height="7" rx="2" fill="#18A058"/>
+      </svg>
+    </div>
+    <div>
+      <div class="nav-logo-text">Grupo ICF</div>
+      <div class="nav-logo-sub">CS &amp; CX</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#features" class="nav-link">Funcionalidades</a>
+    <a href="#phases"   class="nav-link">Fases</a>
+    <a href="#workflow" class="nav-link">Como funciona</a>
+    <a href="diario_de_obras_icf.html" class="nav-cta">Acessar plataforma →</a>
+  </div>
+</nav>
+
+<!-- ════ HERO ════ -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="hero-circle hc1"></div>
+    <div class="hero-circle hc2"></div>
+    <div class="hero-circle hc3"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="eyebrow-dot"></span>Grupo ICF — Customer Success &amp; CX</div>
+    <h1 class="hero-title">
+      Diário de<br>
+      <em>Obras</em>
+      <span class="line2">Inteligente</span>
+    </h1>
+    <p class="hero-sub">Acompanhe cada fase da construção, gerencie equipes, registre anotações e monitore a satisfação dos alunos — tudo em um único painel.</p>
+    <div class="hero-actions">
+      <a href="diario_de_obras_icf.html" class="btn-enter">
+        Acessar a plataforma <span class="arrow">→</span>
+      </a>
+      <a href="#features" class="btn-scroll">↓ &nbsp;Explorar</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-pill">
+      <div class="sp-val">8<span>+</span></div>
+      <div class="sp-label">Fases de obra</div>
+    </div>
+    <div class="stat-pill">
+      <div class="sp-val">3</div>
+      <div class="sp-label">Visões do painel</div>
+    </div>
+    <div class="stat-pill">
+      <div class="sp-val">⭐ <span>5</span></div>
+      <div class="sp-label">Nota máx. CS</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Role para baixo</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ════ FEATURES ════ -->
+<section id="features" style="scroll-snap-align:start">
+  <div class="section-label reveal">Funcionalidades</div>
+  <h2 class="section-title reveal reveal-delay-1">Tudo o que sua<br>equipe <em>precisa</em></h2>
+
+  <div class="features-grid">
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon-wrap"><span class="feat-icon">📋</span></div>
+      <div class="feat-title">Diário completo</div>
+      <p class="feat-desc">Registre cada etapa da obra com data, responsável, fase, percentual de progresso e observações livres. Histórico sempre disponível.</p>
+    </div>
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon-wrap"><span class="feat-icon">🗂️</span></div>
+      <div class="feat-title">Visão Kanban</div>
+      <p class="feat-desc">Visualize todas as obras organizadas em colunas por fase. Arraste, identifique gargalos e tome decisões mais rápidas.</p>
+    </div>
+    <div class="feat-card reveal reveal-delay-3">
+      <div class="feat-icon-wrap"><span class="feat-icon">📊</span></div>
+      <div class="feat-title">Dashboard &amp; Pizza</div>
+      <p class="feat-desc">Gráfico de pizza interativo com hover e clique, barras de distribuição e timeline de atividades recentes em tempo real.</p>
+    </div>
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon-wrap"><span class="feat-icon">⭐</span></div>
+      <div class="feat-title">Nota de CS</div>
+      <p class="feat-desc">Registre a satisfação do aluno em cada etapa com avaliação de 1 a 5 estrelas. Acompanhe a nota média no painel de resumo.</p>
+    </div>
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon-wrap"><span class="feat-icon">⏱️</span></div>
+      <div class="feat-title">Controle de SLA</div>
+      <p class="feat-desc">Indicador automático de prazo: verde para dentro do prazo, amarelo para atenção e vermelho para atrasos. Sem configuração.</p>
+    </div>
+    <div class="feat-card reveal reveal-delay-3">
+      <div class="feat-icon-wrap"><span class="feat-icon">⬇️</span></div>
+      <div class="feat-title">Exportação CSV</div>
+      <p class="feat-desc">Exporte todos os registros para planilha com um clique. Compatible com Excel, Google Sheets e qualquer ferramenta de análise.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════ PHASES ════ -->
+<section id="phases" style="scroll-snap-align:start">
+  <div class="section-label reveal">Carimbo de fases</div>
+  <h2 class="section-title reveal reveal-delay-1">Cada fase tem<br>sua <em>cor</em> e ícone</h2>
+
+  <div class="phases-track reveal reveal-delay-2">
+    <div class="phase-chip">
+      <div class="phase-chip-dot" style="background:rgba(30,127,192,0.15);color:#1E7FC0">📐</div>
+      <div class="phase-chip-label" style="color:#5BAAD4">Planejamento</div>
+    </div>
+    <div class="phase-chip">
+      <div class="phase-chip-dot" style="background:rgba(217,127,16,0.15);color:#D97F10">🔨</div>
+      <div class="phase-chip-label" style="color:#D97F10">Execução</div>
+    </div>
+    <div class="phase-chip">
+      <div class="phase-chip-dot" style="background:rgba(24,160,88,0.15);color:#18A058">🔍</div>
+      <div class="phase-chip-label" style="color:#18A058">Inspeção</div>
+    </div>
+    <div class="phase-chip">
+      <div class="phase-chip-dot" style="background:rgba(24,152,204,0.15);color:#1898CC">📸</div>
+      <div class="phase-chip-label" style="color:#1898CC">Vistoria</div>
+    </div>
+    <div class="phase-chip">
+      <div class="phase-chip-dot" style="background:rgba(124,77,204,0.15);color:#7C4DCC">⏳</div>
+      <div class="phase-chip-label" style="color:#7C4DCC">Pendente</div>
+    </div>
+    <div class="phase-chip">
+      <div class="phase-chip-dot" style="background:rgba(217,48,48,0.15);color:#D93030">⏸️</div>
+      <div class="phase-chip-label" style="color:#D93030">Pausado</div>
+    </div>
+    <div class="phase-chip">
+      <div class="phase-chip-dot" style="background:rgba(24,160,88,0.15);color:#18A058">✅</div>
+      <div class="phase-chip-label" style="color:#18A058">Concluído</div>
+    </div>
+    <div class="phase-chip">
+      <div class="phase-chip-dot" style="background:rgba(14,123,98,0.2);color:#0E7B62">🏠</div>
+      <div class="phase-chip-label" style="color:#5DFFC8">Entregue</div>
+    </div>
+  </div>
+
+  <div style="margin-top:60px;display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:800px">
+    <div class="reveal reveal-delay-3" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px">
+      <div style="font-size:28px;margin-bottom:12px">🎨</div>
+      <div style="font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:#fff;margin-bottom:8px">Carimbo visual</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6">Cada fase recebe uma cor única que funciona como um carimbo — identifique o status de uma obra num segundo.</p>
+    </div>
+    <div class="reveal reveal-delay-4" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px">
+      <div style="font-size:28px;margin-bottom:12px">🔎</div>
+      <div style="font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:#fff;margin-bottom:8px">Filtro por fase</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6">Clique em qualquer fase para filtrar apenas as obras naquela etapa. Clique no pizza do Dashboard para ir direto ao filtro.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════ WORKFLOW ════ -->
+<section id="workflow" style="scroll-snap-align:start">
+  <div class="section-label reveal">Como funciona</div>
+  <h2 class="section-title reveal reveal-delay-1">4 passos para<br>uma obra <em>registrada</em></h2>
+
+  <div class="workflow-steps">
+    <div class="wf-step reveal reveal-delay-1">
+      <div class="wf-num">01</div>
+      <span class="wf-icon">➕</span>
+      <div class="wf-title">Nova entrada</div>
+      <p class="wf-desc">Clique em "Nova entrada", preencha o nome da obra, selecione a fase e adicione o responsável. Leva menos de 30 segundos.</p>
+    </div>
+    <div class="wf-step reveal reveal-delay-2">
+      <div class="wf-num">02</div>
+      <span class="wf-icon">🎯</span>
+      <div class="wf-title">Defina a fase</div>
+      <p class="wf-desc">Escolha entre 8 fases visuais — cada uma com cor e emoji próprio. Atualize quando a obra avançar.</p>
+    </div>
+    <div class="wf-step reveal reveal-delay-3">
+      <div class="wf-num">03</div>
+      <span class="wf-icon">📈</span>
+      <div class="wf-title">Acompanhe</div>
+      <p class="wf-desc">Use o Kanban para visão geral, o Dashboard para métricas e o Diário para o histórico detalhado de cada obra.</p>
+    </div>
+    <div class="wf-step reveal reveal-delay-4">
+      <div class="wf-num">04</div>
+      <span class="wf-icon">⭐</span>
+      <div class="wf-title">Avalie o aluno</div>
+      <p class="wf-desc">Registre a satisfação com estrelas de CS. Acompanhe a nota média no painel e identifique pontos de melhoria.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CTA ════ -->
+<section id="cta" style="scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 8vw 40px">
+    <div class="cta-bg-circle"></div>
+    <div class="cta-label reveal">Pronto para começar?</div>
+    <h2 class="cta-title reveal reveal-delay-1">Acesse o<br><em>Diário</em> agora</h2>
+    <p class="cta-sub reveal reveal-delay-2">Todas as obras da sua equipe, organizadas em um único painel — moderno, rápido e feito para o Grupo ICF.</p>
+    <a href="diario_de_obras_icf.html" class="btn-cta-big reveal reveal-delay-3">
+      Entrar na plataforma <span class="cta-arrow">↗</span>
+    </a>
+  </div>
+
+  <div class="footer-strip">
+    <div class="footer-logo">
+      <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
+        <rect width="80" height="80" rx="10" fill="#0A2E24"/>
+        <rect x="10" y="18" width="10" height="44" rx="2" fill="#18A058"/>
+        <path d="M32 18h20a4 4 0 010 8H36v28h16a4 4 0 010 8H32a4 4 0 01-4-4V22a4 4 0 014-4z" fill="#18A058"/>
+        <rect x="60" y="18" width="10" height="44" rx="2" fill="#18A058"/>
+        <rect x="60" y="18" width="20" height="8" rx="2" fill="#18A058"/>
+        <rect x="60" y="36" width="16" height="7" rx="2" fill="#18A058"/>
+      </svg>
+      <div>
+        <div class="footer-logo-text">Grupo ICF</div>
+        <div class="footer-logo-sub">Customer Success &amp; CX</div>
+      </div>
+    </div>
+    <div class="footer-copy">Diário de Obras — Plataforma interna</div>
+  </div>
+</section>
+
+<script>
+/* ─── CUSTOM CURSOR ─── */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+});
+
+// Smooth ring follow
+function animateRing() {
+  rx += (mx - rx - 18) * 0.12;
+  ry += (my - ry - 18) * 0.12;
+  ring.style.transform = `translate(${rx}px, ${ry}px)`;
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// Cursor grow on hover
+document.querySelectorAll('a, button, .feat-card, .stat-pill, .phase-chip, .wf-step').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cur.style.transform += ' scale(2.5)';
+    ring.style.transform += ' scale(1.5)';
+    ring.style.borderColor = 'rgba(93,255,200,0.7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.borderColor = 'rgba(93,255,200,0.4)';
+  });
+});
+
+/* ─── NAV SCROLL ─── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ─── SCROLL REVEAL ─── */
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+
+/* ─── FLOATING PARTICLES ─── */
+function spawnParticle() {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 6 + 2;
+  const x = Math.random() * 100;
+  const dur = Math.random() * 12 + 8;
+  const delay = Math.random() * 4;
+  p.style.cssText = `
+    width:${size}px;height:${size}px;
+    left:${x}vw;bottom:-10px;
+    animation-duration:${dur}s;
+    animation-delay:${delay}s;
+    opacity:${Math.random() * 0.5 + 0.1};
+  `;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), (dur + delay) * 1000);
+}
+// Spawn particles periodically
+setInterval(spawnParticle, 800);
+for (let i = 0; i < 6; i++) spawnParticle();
+
+/* ─── ANIMATED COUNTER (hero stats) ─── */
+function animateCount(el, target, suffix = '') {
+  let start = 0;
+  const duration = 1200;
+  const step = timestamp => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(ease * target) + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Trigger counters when hero stats come into view
+const statVals = document.querySelectorAll('.sp-val');
+const statObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target;
+      const raw = el.textContent.trim();
+      if (raw.includes('8')) el.innerHTML = '0<span>+</span>', setTimeout(() => { el.querySelector('span') ? animateCount({ set textContent(v){el.innerHTML=v+'<span>+</span>'} }, 8) : null; }, 200);
+    }
+  });
+}, { threshold: 0.5 });
+statVals.forEach(el => statObs.observe(el));
+
+/* ─── PHASE CHIP RIPPLE ─── */
+document.querySelectorAll('.phase-chip').forEach(chip => {
+  chip.addEventListener('click', e => {
+    const ripple = document.createElement('span');
+    ripple.style.cssText = `
+      position:absolute;width:60px;height:60px;border-radius:50%;
+      background:rgba(93,255,200,0.3);
+      transform:scale(0);animation:ripple .5s ease;
+      left:${e.offsetX - 30}px;top:${e.offsetY - 30}px;pointer-events:none;
+    `;
+    chip.style.position = 'relative';
+    chip.style.overflow = 'hidden';
+    chip.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 500);
+  });
+});
+
+// Add ripple keyframe
+const style = document.createElement('style');
+style.textContent = `@keyframes ripple{0%{transform:scale(0);opacity:1}100%{transform:scale(2.5);opacity:0}}`;
+document.head.appendChild(style);
+
+/* ─── PARALLAX on hero circles ─── */
+document.addEventListener('mousemove', e => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 30;
+  const y = (e.clientY / window.innerHeight - 0.5) * 30;
+  document.querySelector('.hc1').style.transform = `translate(${x * 0.4}px, ${y * 0.4}px)`;
+  document.querySelector('.hc2').style.transform = `translate(${-x * 0.3}px, ${-y * 0.3}px)`;
+  document.querySelector('.hc3').style.transform = `translate(${x * 0.6}px, ${y * 0.6}px)`;
+});
+</script>
+</body>
+</html>
